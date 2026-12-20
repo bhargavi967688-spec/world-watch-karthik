@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explore world headlines, science, technology, business, sports and environment news with World Watch by Karthik.">
+  <meta name="author" content="Karthik">
+  <title>World Watch | Written by Karthik</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: #101e30;
+      --panel2: #16273b;
+      --text: #eef5ff;
+      --muted: #a7bad1;
+      --line: #283c53;
+      --accent: #58dcbd;
+      --blue: #75aaff;
+      --shadow: 0 14px 38px #0003;
+      --radius: 20px;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #edf3fa;
+      --panel: #ffffff;
+      --panel2: #e3edf8;
+      --text: #152a42;
+      --muted: #435d76;
+      --line: #c5d5e5;
+      --accent: #08775f;
+      --blue: #235cbb;
+      --shadow: 0 12px 30px #183d6515;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    button, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button, input, select, a { -webkit-tap-highlight-color: transparent; }
+    a { color: var(--blue); }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .wrap { width: min(1180px, calc(100% - 36px)); margin: 0 auto; }
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .topbar-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
+    .brand-icon {
+      width: 43px; height: 43px; border-radius: 14px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #38bfa2, #407bea);
+      color: white; font-size: 24px;
+    }
+    .brand strong { display: block; font-size: 21px; letter-spacing: -.7px; }
+    .brand small { color: var(--muted); display: block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .button {
+      border: 1px solid var(--line); border-radius: 12px;
+      background: var(--panel2); color: var(--text);
+      padding: 9px 15px; font-weight: 650;
+    }
+    .button:hover { border-color: var(--accent); }
+    .button:disabled { opacity: .6; cursor: wait; }
+    .hero {
+      margin: 28px 0 24px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: clamp(24px, 5vw, 54px);
+      min-height: 235px;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background: linear-gradient(120deg, #102e43, #133b54 55%, #144d58);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; z-index: -2;
+      background-image: linear-gradient(#ffffff0c 1px, transparent 1px), linear-gradient(90deg, #ffffff0c 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .globe {
+      position: absolute; z-index: -1;
+      width: clamp(180px, 29vw, 340px); aspect-ratio: 1;
+      right: 5%; top: 50%; transform: translateY(-50%);
+      border: 2px solid #83e9d766; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #73e8cb55, #1d668055 55%, #081a3455);
+      box-shadow: 0 0 60px #49d9c52b, inset 0 0 35px #92f8df33;
+      overflow: hidden;
+    }
+    .globe::before, .globe::after {
+      content: ""; position: absolute; inset: 0; border: 1px solid #a0efdf66; border-radius: 50%;
+    }
+    .globe::before { transform: scaleX(.48); }
+    .globe::after { transform: scaleY(.48); }
+    .globe .equator { position: absolute; top: 50%; width: 100%; border-top: 1px solid #a0efdf66; }
+    .hero-content { max-width: 67%; }
+    .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; font-weight: 750; color: #8ef4d6; }
+    h1 { font-size: clamp(36px, 6vw, 72px); line-height: 1.04; letter-spacing: -.065em; margin: 12px 0; }
+    .hero p { color: #d1e7f3; margin: 0; font-size: clamp(15px, 2vw, 19px); }
+    .hero-meta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; }
+    .live-badge { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #99f3dc55; border-radius: 999px; padding: 5px 10px; background: #ffffff12; }
+    .dot { width: 9px; height: 9px; background: #65efbf; border-radius: 50%; box-shadow: 0 0 10px #65efbf; }
+    .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 20px 0; }
+    .search {
+      flex: 1 1 260px; min-width: 0; display: flex; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 0 14px;
+    }
+    .search span { color: var(--muted); font-size: 20px; }
+    .search input { width: 100%; border: 0; background: transparent; color: var(--text); padding: 13px 0; outline: none; }
+    .search:focus-within { border-color: var(--accent); }
+    .search input:focus-visible { outline: none; }
+    select { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); padding: 12px; }
+    .topics { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: thin; }
+    .topic {
+      flex: 0 0 auto; border: 1px solid var(--line); background: var(--panel);
+      color: var(--muted); border-radius: 999px; padding: 9px 15px; font-weight: 650;
+    }
+    .topic[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 20px 0 15px; }
+    .section-heading h2 { margin: 0; font-size: clamp(23px, 3vw, 34px); letter-spacing: -.045em; }
+    .section-heading p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .status { color: var(--muted); font-size: 13px; text-align: right; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .story {
+      display: flex; flex-direction: column; min-width: 0;
+      background: var(--panel); border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+      transition: transform .18s ease, border-color .18s ease;
+    }
+    .story:hover { transform: translateY(-3px); border-color: var(--blue); }
+    .story-art {
+      height: 150px; position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(125deg, #244566, #286c77);
+    }
+    .story-art::before {
+      content: ""; position: absolute; inset: 0;
+      background: repeating-linear-gradient(135deg, transparent 0 17px, #ffffff0b 17px 18px);
+    }
+    .story-art .symbol { font-size: 48px; z-index: 0; opacity: .85; }
+    .story-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .story-body { padding: 18px; display: flex; flex-direction: column; flex: 1; gap: 10px; }
+    .story-meta { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .story h3 { font-size: 19px; line-height: 1.32; margin: 0; letter-spacing: -.025em; }
+    .story h3 a { color: var(--text); text-decoration: none; }
+    .story h3 a:hover { text-decoration: underline; }
+    .story-footer { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); }
+    .read-link { font-size: 14px; font-weight: 700; text-decoration: none; }
+    .save { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: var(--panel2); color: var(--text); font-size: 13px; }
+    .save[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+    .notice { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 25px; color: var(--muted); }
+    .notice h3 { color: var(--text); margin-top: 0; }
+    .notice p { margin-bottom: 12px; }
+    .notice a { font-weight: 650; }
+    .skeleton { height: 265px; border-radius: var(--radius); background: linear-gradient(110deg, var(--panel) 25%, var(--panel2) 45%, var(--panel) 65%); background-size: 220% 100%; animation: shimmer 1.6s infinite; }
+    @keyframes shimmer { to { background-position: -220% 0; } }
+    .footer { margin-top: 38px; padding: 25px 0 35px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 15px; flex-wrap: wrap; }
+    .footer p { margin: 4px 0; }
+    .credit { color: var(--text); font-weight: 750; }
+    .hidden { display: none !important; }
+    @media (max-width: 850px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: min(100% - 24px, 1180px); }
+      .topbar-inner { min-height: 66px; }
+      .brand small { display: none; }
+      .brand strong { font-size: 18px; }
+      .hero { min-height: 205px; padding: 23px; margin-top: 16px; }
+      .hero-content { max-width: 100%; }
+      .globe { right: -90px; opacity: .35; }
+      .grid { grid-template-columns: 1fr; }
+      .section-heading { align-items: start; flex-direction: column; }
+      .status { text-align: left; }
+      .top-actions .button { padding: 8px 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#home" aria-label="World Watch home">
+        <span class="brand-icon" aria-hidden="true">🌐</span>
+        <span><strong>World Watch</strong><small>News dashboard</small></span>
+      </a>
+      <div class="top-actions">
+        <button class="button" id="themeButton" type="button">☀ Theme</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="home">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="globe" aria-hidden="true"><span class="equator"></span></div>
+      <div class="hero-content">
+        <div class="eyebrow">Global news desk</div>
+        <h1 id="heroTitle">World Watch</h1>
+        <p>Explore recent stories from news outlets around the world.</p>
+        <div class="hero-meta">
+          <span class="live-badge"><span class="dot"></span> News feed</span>
+          <span id="today"></span>
+        </div>
+      </div>
+    </section>
+    <div class="toolbar">
+      <label class="search">
+        <span aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Search loaded headlines…" aria-label="Search loaded headlines">
+      </label>
+      <select id="sort" aria-label="Sort stories">
+        <option value="newest">Newest first</option>
+        <option value="source">Source A–Z</option>
+      </select>
+      <button class="button" id="refresh" type="button">↻ Refresh</button>
+    </div>
+    <nav class="topics" id="topics" aria-label="News categories"></nav>
+    <section aria-labelledby="sectionTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="sectionTitle">World headlines</h2>
+          <p id="sectionDescription">Recent coverage from international news outlets.</p>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite">Loading headlines…</div>
+      </div>
+      <div id="notice" class="notice hidden"></div>
+      <div id="stories" class="grid" aria-busy="true"></div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div><p class="credit">Written by Karthik</p><p>World Watch · Global news dashboard</p></div>
+      <div><p>Headlines indexed by <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT</a>.</p><p>Read full reports on the original publisher’s website.</p></div>
+    </div>
+  </footer>
+  <script>
+    // Each category has a news search and a short description.
+    const categories = [
+      { id: 'world', label: 'World', icon: '🌍', query: '(world OR international OR global)', description: 'Recent coverage from international news outlets.', color: '#235778' },
+      { id: 'india', label: 'India', icon: '🇮🇳', query: '(India OR Indian)', description: 'Recent reporting about India.', color: '#9b5a25' },
+      { id: 'science', label: 'Science', icon: '🔬', query: '(science OR research OR astronomy)', description: 'Discover research and scientific developments.', color: '#62509c' },
+      { id: 'technology', label: 'Technology', icon: '💻', query: '(technology OR computing OR software)', description: 'News about technology and digital life.', color: '#225d9d' },
+      { id: 'business', label: 'Business', icon: '📈', query: '(economy OR business OR markets)', description: 'Business and economic reporting.', color: '#20745d' },
+      { id: 'sports', label: 'Sports', icon: '🏅', query: '(sports OR cricket OR football)', description: 'Recent sports coverage from around the world.', color: '#9a4b48' },
+      { id: 'environment', label: 'Environment', icon: '🌱', query: '(climate OR environment OR conservation)', description: 'Climate, nature and environmental reporting.', color: '#39734b' },
+      { id: 'health', label: 'Health', icon: '✚', query: '(health OR medicine OR public health)', description: 'Health and medical research reporting.', color: '#8b496e' },
+      { id: 'saved', label: 'Saved', icon: '★', description: 'Articles saved on this device.', color: '#716329' }
+    ];
+    const state = {
+      category: 'world',
+      articles: [],
+      saved: [],
+      cache: new Map(),
+      request: 0,
+      loading: false,
+      lastUpdated: null
+    };
+    const $ = id => document.getElementById(id);
+    const ui = {
+      topics: $('topics'), search: $('search'), sort: $('sort'),
+      refresh: $('refresh'), stories: $('stories'), status: $('status'),
+      notice: $('notice'), title: $('sectionTitle'), description: $('sectionDescription')
+    };
+    function readStorage(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch { return fallback; }
+    }
+    function writeStorage(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Storage may be unavailable. */ }
+    }
+    const stored = readStorage('worldWatchSaved', []);
+    state.saved = Array.isArray(stored) ? stored.filter(x => x && typeof x.url === 'string' && typeof x.title === 'string') : [];
+    function safeUrl(value) {
+      try {
+        const url = new URL(value);
+        return ['https:', 'http:'].includes(url.protocol) ? url.href : '';
+      } catch { return ''; }
+    }
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function categoryInfo(id) { return categories.find(item => item.id === id) || categories[0]; }
+    function parseSeenDate(value) {
+      if (!value) return null;
+      const match = String(value).match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
+      if (!match) return null;
+      const date = new Date(match[1] + '-' + match[2] + '-' + match[3] + 'T' + match[4] + ':' + match[5] + ':' + match[6] + 'Z');
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+    function dateLabel(value) {
+      const date = parseSeenDate(value);
+      return date ? 'Indexed ' + new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(date) : 'Index time unavailable';
+    }
+    function normalizeArticle(item, category) {
+      const url = safeUrl(item.url);
+      const title = String(item.title || '').trim();
+      if (!url || !title) return null;
+      return {
+        title, url,
+        domain: String(item.domain || new URL(url).hostname),
+        seen: String(item.seendate || ''),
+        image: safeUrl(item.socialimage),
+        category
+      };
+    }
+    function renderTopics() {
+      ui.topics.replaceChildren();
+      categories.forEach(category => {
+        const button = element('button', 'topic', category.icon + ' ' + category.label);
+        button.type = 'button';
+        button.setAttribute('aria-pressed', String(category.id === state.category));
+        button.addEventListener('click', () => selectCategory(category.id));
+        ui.topics.append(button);
+      });
+    }
+    function showNotice(title, message, retry = false) {
+      ui.notice.replaceChildren();
+      ui.notice.append(element('h3', '', title), element('p', '', message));
+      if (retry) {
+        const button = element('button', 'button', 'Try again');
+        button.type = 'button';
+        button.addEventListener('click', () => loadFeed(true));
+        ui.notice.append(button);
+      }
+      ui.notice.classList.remove('hidden');
+    }
+    function hideNotice() { ui.notice.classList.add('hidden'); }
+    function showLoading() {
+      hideNotice();
+      ui.stories.replaceChildren();
+      for (let i = 0; i < 6; i++) ui.stories.append(element('div', 'skeleton'));
+      ui.stories.setAttribute('aria-busy', 'true');
+      ui.status.textContent = 'Loading headlines…';
+    }
+    function toggleSaved(article) {
+      const index = state.saved.findIndex(item => item.url === article.url);
+      if (index >= 0) state.saved.splice(index, 1);
+      else state.saved.unshift(article);
+      writeStorage('worldWatchSaved', state.saved);
+      renderStories();
+    }
+    function makeStory(article) {
+      const category = categoryInfo(article.category);
+      const card = element('article', 'story');
+      const art = element('div', 'story-art');
+      art.style.background = 'linear-gradient(125deg, ' + category.color + ', #16283c)';
+      art.setAttribute('aria-hidden', 'true');
+      art.append(element('span', 'symbol', category.icon));
+      if (article.image) {
+        const image = document.createElement('img');
+        image.alt = '';
+        image.loading = 'lazy';
+        image.addEventListener('error', () => image.remove(), { once: true });
+        image.src = article.image;
+        art.append(image);
+      }
+      const body = element('div', 'story-body');
+      const meta = element('div', 'story-meta', article.domain + ' · ' + dateLabel(article.seen));
+      const heading = element('h3');
+      const link = element('a', '', article.title);
+      link.href = article.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      heading.append(link);
+      const footer = element('div', 'story-footer');
+      const read = element('a', 'read-link', 'Read story ↗');
+      read.href = article.url;
+      read.target = '_blank';
+      read.rel = 'noopener noreferrer';
+      const isSaved = state.saved.some(item => item.url === article.url);
+      const save = element('button', 'save', isSaved ? '★ Saved' : '☆ Save');
+      save.type = 'button';
+      save.setAttribute('aria-pressed', String(isSaved));
+      save.addEventListener('click', () => toggleSaved(article));
+      footer.append(read, save);
+      body.append(meta, heading, footer);
+      card.append(art, body);
+      return card;
+    }
+    function renderStories() {
+      const source = state.category === 'saved' ? state.saved : state.articles;
+      const query = ui.search.value.trim().toLowerCase();
+      const list = source.filter(item => (item.title + ' ' + item.domain).toLowerCase().includes(query));
+      list.sort((a, b) => ui.sort.value === 'source' ? a.domain.localeCompare(b.domain) : b.seen.localeCompare(a.seen));
+      ui.stories.replaceChildren();
+      ui.stories.setAttribute('aria-busy', 'false');
+      hideNotice();
+      if (!list.length) {
+        if (query) showNotice('No matching headlines', 'Try a different search or clear the search box.');
+        else if (state.category === 'saved') showNotice('No saved stories yet', 'Use the Save button on any story to keep it here.');
+        else showNotice('No stories found', 'Try refreshing or choosing another category.', true);
+      }
+      const fragment = document.createDocumentFragment();
+      list.forEach(article => fragment.append(makeStory(article)));
+      ui.stories.append(fragment);
+      ui.status.textContent = list.length + (list.length === 1 ? ' story' : ' stories') +
+        (state.lastUpdated && state.category !== 'saved' ? ' · Updated ' + state.lastUpdated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
+    }
+    async function loadFeed(force = false) {
+      const category = categoryInfo(state.category);
+      if (category.id === 'saved') { renderStories(); return; }
+      const cached = state.cache.get(category.id);
+      if (!force && cached && Date.now() - cached.time < 15 * 60 * 1000) {
+        state.articles = cached.articles;
+        state.lastUpdated = new Date(cached.time);
+        renderStories();
+        return;
+      }
+      const request = ++state.request;
+      state.loading = true;
+      ui.refresh.disabled = true;
+      showLoading();
+      const params = new URLSearchParams({
+        query: category.query + ' sourcelang:english',
+        mode: 'artlist', format: 'json', maxrecords: '36',
+        timespan: '3d', sort: 'datedesc'
+      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 25000);
+      try {
+        const response = await fetch('https://api.gdeltproject.org/api/v2/doc/doc?' + params, { signal: controller.signal });
+        if (!response.ok) throw new Error('Feed unavailable');
+        const data = await response.json();
+        if (request !== state.request || category.id !== state.category) return;
+        const unique = new Map();
+        (data.articles || []).forEach(item => {
+          const article = normalizeArticle(item, category.id);
+          if (article && !unique.has(article.url)) unique.set(article.url, article);
+        });
+        state.articles = Array.from(unique.values());
+        state.lastUpdated = new Date();
+        state.cache.set(category.id, { articles: state.articles, time: Date.now() });
+        renderStories();
+      } catch {
+        if (request !== state.request || category.id !== state.category) return;
+        state.articles = cached ? cached.articles : [];
+        state.lastUpdated = cached ? new Date(cached.time) : null;
+        if (cached) renderStories();
+        else {
+          ui.stories.replaceChildren();
+          ui.stories.setAttribute('aria-busy', 'false');
+          ui.status.textContent = 'Feed unavailable';
+          showNotice('Headlines could not load', 'The news service may be busy or your connection may be offline. Please try again.', true);
+        }
+      } finally {
+        clearTimeout(timeout);
+        if (request === state.request) {
+          state.loading = false;
+          ui.refresh.disabled = false;
+        }
+      }
+    }
+    function selectCategory(id) {
+      if (id === state.category) return;
+      state.request++;
+      state.loading = false;
+      state.category = id;
+      state.articles = [];
+      state.lastUpdated = null;
+      ui.search.value = '';
+      ui.refresh.disabled = false;
+      ui.refresh.classList.toggle('hidden', id === 'saved');
+      const info = categoryInfo(id);
+      ui.title.textContent = id === 'saved' ? 'Saved stories' : info.label + ' headlines';
+      ui.description.textContent = info.description;
+      renderTopics();
+      loadFeed();
+    }
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      $('themeButton').textContent = theme === 'light' ? '☾ Dark' : '☀ Light';
+      writeStorage('worldWatchTheme', theme);
+    }
+    $('themeButton').addEventListener('click', () => {
+      setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+    });
+    ui.search.addEventListener('input', () => { if (!state.loading) renderStories(); });
+    ui.sort.addEventListener('change', () => { if (!state.loading) renderStories(); });
+    ui.refresh.addEventListener('click', () => loadFeed(true));
+    $('today').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
+    setTheme(readStorage('worldWatchTheme', 'dark') === 'light' ? 'light' : 'dark');
+    renderTopics();
+    loadFeed();
+    // Refresh the active category while the page is visible.
+    setInterval(() => {
+      if (!document.hidden && !state.loading && state.category !== 'saved') loadFeed();
+    }, 15 * 60 * 1000);
+    document.addEventListener('keydown', event => {
+      if (event.key === '/' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        event.preventDefault();
+        ui.search.focus();
+      }
+      if (event.key === 'Escape' && document.activeElement === ui.search) {
+        ui.search.value = '';
+        ui.search.blur();
+        if (!state.loading) renderStories();
+      }
+    });
+  </script>
+</body>
+</html>
