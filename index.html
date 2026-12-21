@@ -291,7 +291,7 @@
   <footer class="footer">
     <div class="wrap footer-inner">
       <div><p class="credit">Written by Karthik</p><p>Karthik is the GOAT. He told us all this.</p><p>World Watch · Global news dashboard</p></div>
-      <div><p>Headlines indexed by <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT</a>.</p><p>Read full reports on the original publisher’s website.</p></div>
+      <div><p>Headlines via <a href="https://news.google.com/" target="_blank" rel="noopener noreferrer">Google News</a>, <a href="https://rss2json.com/" target="_blank" rel="noopener noreferrer">RSS2JSON</a> and <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT</a>.</p><p>Read full reports on the original publisher’s website.</p></div>
     </div>
   </footer>
   <script>
@@ -462,6 +462,36 @@
       ui.status.textContent = list.length + (list.length === 1 ? ' story' : ' stories') +
         (state.lastUpdated && state.category !== 'saved' ? ' · Updated ' + state.lastUpdated.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
     }
+    async function fetchNewsArticles(category, signal) {
+      try {
+        return await fetchGoogleArticles(category, signal);
+      } catch (error) {
+        if (signal.aborted) throw error;
+        const params = new URLSearchParams({ query: category.query + ' sourcelang:english', mode: 'artlist', format: 'json', maxrecords: '36', timespan: '3d', sort: 'datedesc' });
+        const response = await fetch('https://api.gdeltproject.org/api/v2/doc/doc?' + params, { signal });
+        if (!response.ok) throw new Error('Feed unavailable');
+        const data = await response.json();
+        const articles = (data.articles || []).map(item => normalizeArticle(item, category.id)).filter(Boolean);
+        if (!articles.length) throw new Error('Empty feed');
+        return articles;
+      }
+    }
+    async function fetchGoogleArticles(category, signal) {
+      const query = category.query + ' when:2d';
+      const feed = 'https://news.google.com/rss/search?' + new URLSearchParams({
+        q: query, hl: 'en-IN', gl: 'IN', ceid: 'IN:en'
+      });
+      const endpoint = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed);
+      const response = await fetch(endpoint, { signal });
+      if (!response.ok) throw new Error('Feed unavailable');
+      const data = await response.json();
+      if (data.status !== 'ok' || !Array.isArray(data.items) || !data.items.length) throw new Error('Empty feed');
+      return data.items.slice(0, 36).map(item => {
+        const date = new Date(String(item.pubDate || '').replace(' ', 'T') + 'Z');
+        const seen = Number.isNaN(date.getTime()) ? '' : date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+        return normalizeArticle({ title: item.title, url: item.link, domain: 'Google News', seendate: seen }, category.id);
+      }).filter(Boolean);
+    }
     async function loadFeed(force = false) {
       const category = categoryInfo(state.category);
       if (category.id === 'saved') { renderStories(); return; }
@@ -476,21 +506,13 @@
       state.loading = true;
       ui.refresh.disabled = true;
       showLoading();
-      const params = new URLSearchParams({
-        query: category.query + ' sourcelang:english',
-        mode: 'artlist', format: 'json', maxrecords: '36',
-        timespan: '3d', sort: 'datedesc'
-      });
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 25000);
       try {
-        const response = await fetch('https://api.gdeltproject.org/api/v2/doc/doc?' + params, { signal: controller.signal });
-        if (!response.ok) throw new Error('Feed unavailable');
-        const data = await response.json();
+        const articles = await fetchNewsArticles(category, controller.signal);
         if (request !== state.request || category.id !== state.category) return;
         const unique = new Map();
-        (data.articles || []).forEach(item => {
-          const article = normalizeArticle(item, category.id);
+        articles.forEach(article => {
           if (article && !unique.has(article.url)) unique.set(article.url, article);
         });
         state.articles = Array.from(unique.values());
@@ -506,7 +528,12 @@
           ui.stories.replaceChildren();
           ui.stories.setAttribute('aria-busy', 'false');
           ui.status.textContent = 'Feed unavailable';
-          showNotice('Headlines could not load', 'The news service may be busy or your connection may be offline. Please try again.', true);
+          showNotice('Headlines could not load', 'Check your internet connection and try again. You can also read headlines directly on Google News.', true);
+          const link = element('a', 'button', 'Open Google News ↗');
+          link.href = 'https://news.google.com/search?' + new URLSearchParams({ q: category.query });
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          ui.notice.append(link);
         }
       } finally {
         clearTimeout(timeout);
