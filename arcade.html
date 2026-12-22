@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Play memory match and trivia games at Karthik Arcade.">
+<title>Karthik Arcade | Games and Quizzes</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f5f2ff;background:#100d20;--muted:#b9b2d0;--pink:#ff80bb;--mint:#65ebce;--violet:#a68aff;--line:#39314f}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 4%,#342251 0,transparent 38%),radial-gradient(ellipse at 0 55%,#162641 0,transparent 45%),#100d20}
+button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.wrap{width:min(1040px,calc(100% - 32px));margin:auto}
+header{border-bottom:1px solid var(--line);background:#151125}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:850;letter-spacing:-.04em}
+.logo{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#a68aff,#ff80bb);color:#181027;font-size:1.4rem}
+.home{border:1px solid var(--line);padding:8px 12px;border-radius:12px;font-size:.85rem;color:var(--muted)}
+.hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:20px;margin:22px 0;padding:clamp(24px,5vw,52px);border:1px solid #57446e;border-radius:26px;background:linear-gradient(120deg,#30204f,#19172f 70%);box-shadow:0 16px 40px #07051066}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 23px,#ffffff08 24px 25px)}
+.hero>div{position:relative;z-index:1}
+.kicker{font-size:.73rem;text-transform:uppercase;letter-spacing:.17em;font-weight:800;color:var(--mint)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.6rem,7vw,5rem);line-height:1.03;letter-spacing:-.07em;margin:10px 0 12px}
+.hero p{color:#d8cfea;max-width:550px;font-size:clamp(1rem,2vw,1.2rem)}
+.controller{width:clamp(95px,23vw,225px);flex-shrink:0;filter:drop-shadow(0 8px 18px #b16fff66)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.tab,.action,.answer{border:1px solid var(--line);background:#201a34;color:#f5f2ff;border-radius:13px;padding:10px 16px;font-weight:700}
+.tab[aria-selected=true],.action{background:var(--mint);color:#102722;border-color:var(--mint)}
+.panel{border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,32px);background:#181428;box-shadow:0 12px 30px #07051044}
+.panel[hidden]{display:none}
+.paneltop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.045em}
+.sub{color:var(--muted);margin:4px 0 14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.stat{flex:1;min-width:85px;background:#231c37;border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat small{display:block;color:var(--muted);font-size:.73rem;text-transform:uppercase;letter-spacing:.1em}
+.stat strong{font-size:1.35rem}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:600px;margin:16px auto}
+.tile{aspect-ratio:1.3;border:1px solid #51416e;border-radius:15px;background:linear-gradient(145deg,#35234f,#211936);color:var(--violet);font-size:clamp(1.6rem,5vw,2.7rem);font-weight:800;box-shadow:inset 0 1px 0 #ffffff12}
+.tile.open{background:#382858;color:white;border-color:var(--violet)}
+.tile.matched{background:#173b35;border-color:var(--mint);color:var(--mint);box-shadow:none}
+.message{min-height:1.6em;color:var(--mint);font-weight:650;margin-top:12px}
+.progress{height:8px;background:#302843;border-radius:9px;overflow:hidden;margin:16px 0}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--pink));width:0;transition:width .2s}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.answer{text-align:left;min-height:48px}
+.answer:hover:not(:disabled){border-color:var(--violet)}
+.answer.good{border-color:var(--mint);background:#173b35}
+.answer.bad{border-color:var(--pink);background:#452139}
+.question{font-size:clamp(1.2rem,3vw,1.6rem);font-weight:750}
+.next{margin-top:16px}
+footer{padding:25px 0;color:var(--muted);font-size:.85rem;text-align:center}
+@media(max-width:560px){.controller{display:none}.board{gap:7px}.tile{aspect-ratio:1;border-radius:11px}.answers{grid-template-columns:1fr}.home{font-size:.75rem}.hero{margin:15px 0}.stat{padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><a class="brand" href="./arcade.html"><span class="logo">✦</span> Karthik Arcade</a><a class="home" href="./index.html">World Watch ↗</a></div></header>
+<main class="wrap">
+<section class="hero">
+<div><div class="kicker">Karthik game studio</div><h1>Karthik Arcade</h1><p>Play a memory challenge or test your knowledge with a quick quiz. Your next game starts here.</p></div>
+<svg class="controller" viewBox="0 0 220 160" aria-hidden="true">
+<defs><linearGradient id="pad" x2="1" y2="1"><stop stop-color="#d2baff"/><stop offset="1" stop-color="#8b65e9"/></linearGradient></defs>
+<path d="M52 48 Q63 34 87 42 L133 42 Q158 34 169 48 Q180 63 192 108 Q197 131 180 136 Q166 140 146 113 L74 113 Q54 140 40 136 Q23 131 28 108 Q40 63 52 48Z" fill="url(#pad)" stroke="#eadfff" stroke-width="3"/>
+<path d="M62 63 V89 M49 76 H75" stroke="#342252" stroke-width="9" stroke-linecap="round"/>
+<circle cx="150" cy="63" r="6" fill="#65ebce"/><circle cx="164" cy="76" r="6" fill="#ff80bb"/><circle cx="136" cy="76" r="6" fill="#ff80bb"/><circle cx="150" cy="89" r="6" fill="#65ebce"/>
+<path d="M96 86 H104 M116 86 H124" stroke="#342252" stroke-width="5" stroke-linecap="round"/>
+</svg>
+</section>
+<div class="tabs" role="tablist" aria-label="Choose a game">
+<button class="tab" id="memoryTab" role="tab" aria-selected="true" aria-controls="memoryPanel">🧠 Memory Match</button>
+<button class="tab" id="quizTab" role="tab" aria-selected="false" aria-controls="quizPanel">🏆 Quick Quiz</button>
+</div>
+<section class="panel" id="memoryPanel" role="tabpanel" aria-labelledby="memoryTab">
+<div class="paneltop"><div><h2>Memory Match</h2><p class="sub">Flip two cards. Find all six matching pairs.</p></div><button class="action" id="restartMemory">New game</button></div>
+<div class="stats"><div class="stat"><small>Moves</small><strong id="moves">0</strong></div><div class="stat"><small>Pairs</small><strong id="pairs">0 / 6</strong></div><div class="stat"><small>Time</small><strong id="timer">0:00</strong></div></div>
+<div class="board" id="board" aria-label="Memory cards"></div>
+<p class="message" id="memoryMessage" role="status"></p>
+</section>
+<section class="panel" id="quizPanel" role="tabpanel" aria-labelledby="quizTab" hidden>
+<div class="paneltop"><div><h2>Quick Quiz</h2><p class="sub">Ten questions on science, sports and the world.</p></div><button class="action" id="restartQuiz">Restart quiz</button></div>
+<div class="stats"><div class="stat"><small>Question</small><strong id="questionNumber">1 / 10</strong></div><div class="stat"><small>Score</small><strong id="score">0</strong></div></div>
+<div class="progress" aria-label="Quiz progress"><span id="progress"></span></div>
+<p class="question" id="question"></p>
+<div class="answers" id="answers"></div>
+<p class="message" id="quizMessage" role="status"></p>
+<button class="action next" id="next" hidden>Next question</button>
+</section>
+<footer>Written by Karthik · Karthik is the GOAT</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function showGame(game){
+  for(const name of ['memory','quiz']){
+    const active = name===game;
+    $(name+'Tab').setAttribute('aria-selected',String(active));
+    $(name+'Panel').hidden = !active;
+  }
+}
+$('memoryTab').onclick=()=>showGame('memory');
+$('quizTab').onclick=()=>showGame('quiz');
+const symbols=['🚀','⚽','🏏','🎮','🔬','🎬'];
+let cards=[], first=null, second=null, locked=false, moves=0, pairs=0, started=0, tick=null, flipDelay=null;
+function updateClock(){
+  const seconds=started?Math.floor((Date.now()-started)/1000):0;
+  $('timer').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function shuffle(list){
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+  return list;
+}
+function updateStats(){
+  $('moves').textContent=moves;
+  $('pairs').textContent=pairs+' / '+symbols.length;
+}
+function turn(index,button){
+  if(locked || cards[index].matched || index===first) return;
+  if(!started){started=Date.now();tick=setInterval(updateClock,500);}
+  button.textContent=cards[index].symbol;
+  button.classList.add('open');
+  button.setAttribute('aria-label','Card '+(index+1)+': '+cards[index].symbol);
+  if(first===null){first=index;return;}
+  second=index; moves++; updateStats(); locked=true;
+  const firstButton=$('board').children[first];
+  if(cards[first].symbol===cards[second].symbol){
+    cards[first].matched=cards[second].matched=true;
+    for(const b of [firstButton,button]){b.classList.remove('open');b.classList.add('matched');b.disabled=true;}
+    pairs++;updateStats();first=second=null;locked=false;
+    if(pairs===symbols.length){
+      clearInterval(tick);updateClock();
+      $('memoryMessage').textContent='🎉 You matched every pair in '+moves+' moves!';
+    }else $('memoryMessage').textContent='Match found!';
+  }else{
+    const a=first, b=second;
+    flipDelay=setTimeout(()=>{
+      for(const i of [a,b]){
+        const el=$('board').children[i];
+        el.textContent='?';el.classList.remove('open');el.setAttribute('aria-label','Hidden card '+(i+1));
+      }
+      first=second=null;locked=false;
+    },850);
+    $('memoryMessage').textContent='Try another pair.';
+  }
+}
+function resetMemory(){
+  clearInterval(tick);clearTimeout(flipDelay);
+  first=second=null;locked=false;moves=pairs=started=0;
+  cards=shuffle([...symbols,...symbols]).map(symbol=>({symbol,matched:false}));
+  $('board').replaceChildren();
+  cards.forEach((card,i)=>{
+    const b=document.createElement('button');
+    b.className='tile';b.textContent='?';b.setAttribute('aria-label','Hidden card '+(i+1));
+    b.onclick=()=>turn(i,b);$('board').append(b);
+  });
+  $('memoryMessage').textContent='';updateStats();updateClock();
+}
+$('restartMemory').onclick=resetMemory;
+const questions=[
+  ['Which planet is known as the Red Planet?',['Mars','Venus','Jupiter','Earth'],0],
+  ['How many players are on a football team on the field at the start of a match?',['9','10','11','12'],2],
+  ['What is the largest ocean on Earth?',['Atlantic','Pacific','Indian','Arctic'],1],
+  ['What does a cricket batter score for hitting the ball over the boundary without a bounce?',['Four','Five','Six','Seven'],2],
+  ['Which gas do plants absorb during photosynthesis?',['Oxygen','Carbon dioxide','Nitrogen','Helium'],1],
+  ['How many sides does a hexagon have?',['Five','Six','Seven','Eight'],1],
+  ['Which star is closest to Earth?',['Sirius','Polaris','The Sun','Vega'],2],
+  ['Which instrument measures temperature?',['Barometer','Thermometer','Compass','Speedometer'],1],
+  ['What is the capital of Japan?',['Seoul','Tokyo','Beijing','Bangkok'],1],
+  ['Which animal is a mammal?',['Shark','Dolphin','Octopus','Trout'],1]
+];
+let qi=0, score=0, answered=false, quiz=[];
+function drawQuestion(){
+  answered=false;$('quizMessage').textContent='';$('next').hidden=true;
+  $('answers').replaceChildren();
+  $('questionNumber').textContent=(qi+1)+' / '+quiz.length;
+  $('score').textContent=score;
+  $('progress').style.width=(qi/quiz.length*100)+'%';
+  const [q,choices,correct]=quiz[qi];
+  $('question').textContent=q;
+  choices.forEach((choice,i)=>{
+    const b=document.createElement('button');b.className='answer';b.textContent=choice;
+    b.onclick=()=>{
+      if(answered)return;
+      answered=true;
+      const buttons=[...$('answers').children];
+      buttons.forEach(x=>x.disabled=true);
+      buttons[correct].classList.add('good');
+      if(i===correct){score++;$('quizMessage').textContent='Correct!';}
+      else{b.classList.add('bad');$('quizMessage').textContent='The answer is '+choices[correct]+'.';}
+      $('score').textContent=score;
+      $('progress').style.width=((qi+1)/quiz.length*100)+'%';
+      $('next').textContent=qi===quiz.length-1?'See results':'Next question';
+      $('next').hidden=false;
+    };
+    $('answers').append(b);
+  });
+}
+function resetQuiz(){qi=score=0;quiz=shuffle([...questions]);drawQuestion();}
+$('next').onclick=()=>{
+  if(!answered)return;
+  qi++;
+  if(qi===quiz.length){
+    $('question').textContent='🏆 Your score: '+score+' / '+quiz.length;
+    $('answers').replaceChildren();$('questionNumber').textContent=quiz.length+' / '+quiz.length;
+    $('quizMessage').textContent='Quiz complete! Restart to play again.';
+    $('next').hidden=true;
+  }else drawQuestion();
+};
+$('restartQuiz').onclick=resetQuiz;
+resetMemory();resetQuiz();
+</script>
+</body>
+</html>
